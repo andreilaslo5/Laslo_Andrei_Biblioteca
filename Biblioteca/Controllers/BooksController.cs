@@ -25,6 +25,7 @@ namespace Biblioteca.Controllers
             ViewData["CurrentSort"] = sortOrder;                                    // NOU
             ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
             ViewData["PriceSortParm"] = sortOrder == "price" ? "price_desc" : "price";
+            ViewData["AuthorSortParm"] = sortOrder == "author" ? "author_desc" : "author";
             if (searchString != null) pageNumber = 1;                               // NOU
             else searchString = currentFilter;                                      // NOU
             ViewData["CurrentFilter"] = searchString;
@@ -39,6 +40,8 @@ namespace Biblioteca.Controllers
                 "title_desc" => books.OrderByDescending(b => b.Title),
                 "price" => books.OrderBy(b => b.Price),
                 "price_desc" => books.OrderByDescending(b => b.Price),
+                "author" => books.OrderBy(b => b.Author!.LastName).ThenBy(b => b.Author!.FirstName),
+                "author_desc" => books.OrderByDescending(b => b.Author!.LastName).ThenByDescending(b => b.Author!.FirstName),
                 _ => books.OrderByDescending(b => b.Year).ThenBy(b => b.Title) // [V2] B0: an, descrescător
             };
 

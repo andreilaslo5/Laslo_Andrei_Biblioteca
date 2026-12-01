@@ -34,13 +34,42 @@ namespace Biblioteca.Controllers
             }
 
             var author = await _context.Author
+                .AsNoTracking()
                 .FirstOrDefaultAsync(m => m.ID == id);
             if (author == null)
             {
                 return NotFound();
             }
 
-            return View(author);
+            // cărțile autorului: proiecție (titlu, gen, preț, nr. comenzi) calculată în SQL
+            var books = await _context.Book
+                .Where(b => b.AuthorID == id)
+                .OrderBy(b => b.Title)
+                .Select(b => new AuthorBookRow(b.ID, b.Title,
+                    b.Genre != null ? b.Genre.Name : "",
+                    b.Price, b.Orders.Count))
+                .ToListAsync();
+
+            // numărul total de comenzi pentru toate cărțile autorului (COUNT în SQL)
+            var totalOrders = await _context.Order.CountAsync(o => o.Book.AuthorID == id);
+
+            // [V4] B0: cea mai comandată carte a autorului (ORDER BY ... LIMIT 1 în SQL)
+            var top = await _context.Book
+                .Where(b => b.AuthorID == id)
+                .OrderByDescending(b => b.Orders.Count)
+                .ThenBy(b => b.Title)
+                .Select(b => new { b.Title, Orders = b.Orders.Count })
+                .FirstOrDefaultAsync();
+
+            var vm = new AuthorDetailsViewModel
+            {
+                Author = author,
+                Books = books,
+                TotalOrders = totalOrders,
+                MostOrderedTitle = top?.Title,
+                MostOrderedCount = top?.Orders ?? 0
+            };
+            return View(vm);
         }
 
         // GET: Authors/Create
