@@ -51,6 +51,9 @@ namespace Biblioteca.Migrations
                     b.Property<int?>("GenreID")
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("IsFeatured")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("Price")
                         .HasPrecision(10, 2)
                         .HasColumnType("REAL");

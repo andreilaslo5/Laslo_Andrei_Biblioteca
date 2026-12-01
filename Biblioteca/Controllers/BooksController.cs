@@ -139,46 +139,46 @@ namespace Biblioteca.Controllers
             {
                 return NotFound();
             }
-            ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "ID", book.AuthorID);
-            ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "ID", book.GenreID);
-            return View(book);
+            var vm = new BookEditViewModel
+            {
+                ID = book.ID,
+                Title = book.Title,
+                Year = book.Year,
+                Price = book.Price,
+                Description = book.Description,
+                AuthorID = book.AuthorID,
+                GenreID = book.GenreID
+            };
+            PopulateDropDowns(vm.AuthorID, vm.GenreID);
+            return View(vm);
         }
 
         // POST: Books/Edit/5
-        // To protect from overposting attacks, enable the specific properties you want to bind to.
-        // For more details, see http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("ID,Title,Year,Price,Description,AuthorID,GenreID")] Book book)
+        // Apărarea 2 · ViewModel: formularul poate trimite doar câmpurile din BookEditViewModel
+        [HttpPost, ValidateAntiForgeryToken]
+        public async Task<IActionResult> Edit(int id, BookEditViewModel vm)
         {
-            if (id != book.ID)
+            if (id != vm.ID) return NotFound();
+            if (!ModelState.IsValid)
             {
-                return NotFound();
+                PopulateDropDowns(vm.AuthorID, vm.GenreID);
+                return View(vm);
             }
 
-            if (ModelState.IsValid)
-            {
-                try
-                {
-                    _context.Update(book);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!BookExists(book.ID))
-                    {
-                        return NotFound();
-                    }
-                    else
-                    {
-                        throw;
-                    }
-                }
-                return RedirectToAction(nameof(Index));
-            }
-            ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "ID", book.AuthorID);
-            ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "ID", book.GenreID);
-            return View(book);
+            var book = await _context.Book.FindAsync(id);
+            if (book is null) return NotFound();
+
+            book.Title = vm.Title; book.Price = vm.Price;
+            book.AuthorID = vm.AuthorID; book.GenreID = vm.GenreID;
+            book.Year = vm.Year; book.Description = vm.Description;
+            await _context.SaveChangesAsync();
+            return RedirectToAction(nameof(Index));
+        }
+
+        private void PopulateDropDowns(int? authorId, int? genreId)
+        {
+            ViewData["AuthorID"] = new SelectList(_context.Author, "ID", "ID", authorId);
+            ViewData["GenreID"] = new SelectList(_context.Genre, "ID", "ID", genreId);
         }
 
         // GET: Books/Delete/5
