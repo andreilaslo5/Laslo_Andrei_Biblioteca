@@ -20,7 +20,7 @@ namespace Biblioteca.Controllers
 
         // GET: Books
         public async Task<IActionResult> Index(string? sortOrder, string? currentFilter,
-            string? searchString, int? pageNumber)                                  // NOU
+            string? searchString, int? pageNumber, int? genreId)                    // [V3] A0: filtru după gen
         {
             ViewData["CurrentSort"] = sortOrder;                                    // NOU
             ViewData["TitleSortParm"] = sortOrder == "title" ? "title_desc" : "title";
@@ -30,9 +30,16 @@ namespace Biblioteca.Controllers
             else searchString = currentFilter;                                      // NOU
             ViewData["CurrentFilter"] = searchString;
 
+            // [V3] A0: lista de genuri, cu opțiunea „Toate” (valoare goală) adăugată în view
+            ViewData["GenreFilter"] = new SelectList(
+                await _context.Genre.OrderBy(g => g.Name).ToListAsync(), "ID", "Name", genreId);
+            ViewData["CurrentGenre"] = genreId;
+
             var books = _context.Book.AsQueryable();
             if (!string.IsNullOrEmpty(searchString))
                 books = books.Where(b => b.Title.Contains(searchString));
+            if (genreId != null)
+                books = books.Where(b => b.GenreID == genreId);
 
             books = sortOrder switch
             {
