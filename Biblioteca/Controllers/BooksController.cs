@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.ML;
 using Biblioteca.Data;
 using Biblioteca.Models;
 
@@ -108,6 +109,19 @@ namespace Biblioteca.Controllers
             ViewData["AuthorID"] = new SelectList(_context.Author.OrderBy(a => a.LastName), "ID", "FullName", book.AuthorID);
             ViewData["GenreID"] = new SelectList(_context.Genre.OrderBy(g => g.Name), "ID", "Name", book.GenreID);
             return View(book);
+        }
+
+        // Î5 · Misiunea 4: sugerarea genului din descriere
+        public record SuggestGenreRequest(string Description);
+
+        [HttpPost]
+        public IActionResult SuggestGenre([FromBody] SuggestGenreRequest req,
+            [FromServices] PredictionEnginePool<BookText, GenrePrediction> pool)
+        {
+            if (string.IsNullOrWhiteSpace(req.Description))
+                return BadRequest("Descrierea este goală.");
+            var p = pool.Predict("GenreClassifier", new BookText { Description = req.Description });
+            return Json(new { genre = p.Genre, confidence = p.Score.Max() });
         }
 
         // GET: Books/Edit/5
