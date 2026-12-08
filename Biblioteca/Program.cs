@@ -41,8 +41,14 @@ builder.Services.AddScoped<RecommenderTrainer>();
 builder.Services.AddGrpc();
 builder.Services.AddScoped<RecommendationService>();
 
+// Î7 · Misiunea 1: Biblioteca devine server MCP (tool-urile sunt în Mcp/LibraryTools.cs)
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
+
 var app = builder.Build();
 app.MapGrpcService<RecommenderGrpcService>();
+app.MapMcp("/mcp");   // endpoint-ul MCP: http://localhost:5174/mcp
 app.MapLibraryApi();
 
 app.MapPost("/api/v2/books/{id:int}/pitch", async (int id, LibraryContext db, IChatClient ai) =>
