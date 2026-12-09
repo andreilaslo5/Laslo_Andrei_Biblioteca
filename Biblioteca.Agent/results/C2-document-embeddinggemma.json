@@ -1,8 +1,8 @@
 {
   "configuration": "C2-document-embeddinggemma",
-  "timestampUtc": "2026-12-09T16:07:05.2686057Z",
+  "timestampUtc": "2026-12-09T16:14:32.0278879Z",
   "machine": "ANDREILAPTOP",
-  "commit": "b6f734f",
+  "commit": "b173850",
   "questions": 5,
   "recallAt1": 0.8,
   "recallAt3": 0.8,
