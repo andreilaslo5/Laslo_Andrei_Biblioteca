@@ -7,10 +7,22 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <!-- Adăugați din NuGet Package Manager (ultima versiune stabilă):
+         ModelContextProtocol
+         Microsoft.Extensions.AI
+         Microsoft.Extensions.AI.OpenAI
+       (pachetul OpenAI vine automat cu Microsoft.Extensions.AI.OpenAI) -->
+
   <ItemGroup>
     <PackageReference Include="ModelContextProtocol" Version="2.4.0" />
     <PackageReference Include="Microsoft.Extensions.AI" Version="10.*" />
     <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="eval.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
 </Project>

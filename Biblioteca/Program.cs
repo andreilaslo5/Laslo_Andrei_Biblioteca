@@ -46,6 +46,11 @@ builder.Services.AddMcpServer()
     .WithHttpTransport()
     .WithToolsFromAssembly();
 
+// Î8 · Misiunea 2: modelul de embeddings (Ollama) și indexul vectorial (regulament + descrierile cărților)
+builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
+    new OllamaApiClient(new Uri("http://localhost:11434"), "embeddinggemma"));
+builder.Services.AddSingleton<DocumentIndex>();
+
 var app = builder.Build();
 app.MapGrpcService<RecommenderGrpcService>();
 app.MapMcp("/mcp");   // endpoint-ul MCP: http://localhost:5174/mcp
@@ -85,6 +90,14 @@ using (var scope = app.Services.CreateScope())
     var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
     db.Database.Migrate(); // aplică migrările (înlocuiește Update-Database)
     LibrarySeed.Seed(db);
+}
+
+// Î8: construim indexul o singură dată, la pornire (după seed, ca să avem descrierile cărților)
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<LibraryContext>();
+    var index = app.Services.GetRequiredService<DocumentIndex>();
+    await index.BuildAsync(db, Path.Combine(app.Environment.ContentRootPath, "Docs", "regulament.md"));
 }
 
 // Configure the HTTP request pipeline.
