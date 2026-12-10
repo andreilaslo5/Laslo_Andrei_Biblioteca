@@ -8,6 +8,9 @@ namespace Biblioteca.Controllers
     // Î9 · A2: RAG clasic. Căutăm mereu în regulament, punem fragmentele în prompt, un singur apel la model.
     public class AskController(DocumentIndex index, [FromKeyedServices("ollama")] IChatClient chat) : Controller
     {
+        // Î9 · A3: sub acest scor considerăm că regulamentul nu are răspunsul (ales din teste)
+        public const double MinScore = 0.40;
+
         [HttpGet]
         public IActionResult Index() => View(new AskViewModel());
 
@@ -19,6 +22,15 @@ namespace Biblioteca.Controllers
 
             // 1 · Retrieval: cele mai apropiate 3 fragmente din regulament
             vm.Sources = await index.SearchAsync(vm.Question, 3, "regulament", ct);
+
+            // A3: păstrăm doar fragmentele destul de apropiate; dacă nu rămâne nimic, nu mai apelăm modelul
+            vm.Sources = vm.Sources.Where(s => s.Score >= MinScore).ToList();
+            if (vm.Sources.Count == 0)
+            {
+                vm.Answer = "Regulamentul nu precizează. Întrebați personalul bibliotecii.";
+                vm.Milliseconds = sw.ElapsedMilliseconds;
+                return View(vm);
+            }
 
             // 2 · Augmentation: fragmentele intră în prompt, numerotate
             var fragmente = string.Join("\n\n",
