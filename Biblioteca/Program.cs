@@ -51,6 +51,11 @@ builder.Services.AddSingleton<IEmbeddingGenerator<string, Embedding<float>>>(
     new OllamaApiClient(new Uri("http://localhost:11434"), "embeddinggemma"));
 builder.Services.AddSingleton<DocumentIndex>();
 
+// Î9 · A2: clientul de chat Ollama pentru pagina Întreabă, înregistrat cu cheie
+// (fără cheie l-ar înlocui pe IChatClient-ul folosit la /pitch și /ask)
+builder.Services.AddKeyedSingleton<IChatClient>("ollama",
+    new OllamaApiClient(new Uri("http://localhost:11434"), "llama3.2"));
+
 var app = builder.Build();
 app.MapGrpcService<RecommenderGrpcService>();
 app.MapMcp("/mcp");   // endpoint-ul MCP: http://localhost:5174/mcp

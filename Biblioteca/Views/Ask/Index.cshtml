@@ -1,0 +1,53 @@
+@model AskViewModel
+@{
+    ViewData["Title"] = "Întreabă regulamentul";
+}
+
+<h1>Întreabă regulamentul</h1>
+<p class="text-muted">Răspunsul se bazează doar pe regulamentul Bibliotecii. Sursele folosite apar mai jos.</p>
+
+<form asp-action="Index" method="post" class="mb-4">
+    <div class="mb-3">
+        <label asp-for="Question" class="form-label"></label>
+        <input asp-for="Question" class="form-control" placeholder="de ex. Cât plătesc dacă întârzii cu o carte?" autofocus />
+    </div>
+    <button type="submit" class="btn btn-primary">Întreabă</button>
+</form>
+
+@if (Model.Answer is not null)
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Răspuns</h5>
+            <p class="card-text" style="white-space: pre-line">@Model.Answer</p>
+            <small class="text-muted">Timp: <span id="timp">@Model.Milliseconds</span> ms</small>
+        </div>
+    </div>
+}
+
+@if (Model.Sources.Count > 0)
+{
+    <h4>Surse</h4>
+    <table class="table table-sm">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Secțiunea</th>
+                <th>Scor</th>
+                <th>Text</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < Model.Sources.Count; i++)
+            {
+                var s = Model.Sources[i];
+                <tr>
+                    <td>[@(i + 1)]</td>
+                    <td>@s.Title</td>
+                    <td class="scor">@s.Score.ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)</td>
+                    <td>@s.Text</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
