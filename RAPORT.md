@@ -2,7 +2,7 @@
 
 ## 1. Întrebarea
 
-4 · Recomandări din note vs. din descrieri (embeddings)? · măsura: precizia
+4 · Recomandări din note vs. din descrieri (embeddings)? - măsura: precizia
 
 ## 2. Rezultatele
 
@@ -28,10 +28,10 @@ Observație despre date: `book-descriptions.csv` nu are coloana BookId (are doar
 
 ## 3. Concluzia și implementarea
 
-* Configurația aleasă: C1 (MatrixFactorization din note) · de ce: are cea mai bună precizie (0,627). Hibridul iese aproape la fel (0,624), deci descrierile nu aduc nimic în plus pe datele astea, iar C2 singur e clar mai slab (0,571), dar tot peste alegerea la întâmplare. În plus, C1 e mult mai rapid: C2 și C3 au nevoie de Ollama și de embeddings pentru toate cărțile (aproximativ 33 s la prima rulare, majoritatea încărcarea modelului). Cred că notele câștigă pentru că sunt multe evaluări pe fiecare carte (300 de cititori și doar 40 de cărți); descrierile ar ajuta probabil mai mult la cărți noi, fără note.
+* Configurația aleasă: C1 (MatrixFactorization din note) - are cea mai bună precizie (0,627). Hibridul iese aproape la fel (0,624), deci descrierile nu aduc nimic în plus pe datele astea, iar C2 singur e clar mai slab (0,571), dar tot peste alegerea la întâmplare. În plus, C1 e mult mai rapid: C2 și C3 au nevoie de Ollama și de embeddings pentru toate cărțile (aproximativ 33 s la prima rulare, majoritatea încărcarea modelului). Cred că notele câștigă pentru că sunt multe evaluări pe fiecare carte (300 de cititori și doar 40 de cărți); descrierile ar ajuta probabil mai mult la cărți noi, fără note.
 * Unde este implementată în aplicație: pagina „Recomandări” (`/Recommendations?readerId=5`, linkul din meniu). Fișiere: `Biblioteca/Controllers/RecommendationsController.cs`, `Biblioteca/Models/RecommendationsViewModel.cs`, `Biblioteca/Views/Recommendations/Index.cshtml`. Pagina folosește `Services/RecommendationService.cs` (MatrixFactorization), afișează metoda folosită, nu recomandă cărțile deja notate de cititor, iar pentru un cititor necunoscut (de ex. 999) arată cele mai populare cărți.
 
 ## 4. Folosirea AI
 
-* Instrumente folosite: Claude (asistent AI)
-* La ce pași: la scrierea codului pentru experiment și pentru pagina „Recomandări”, la rularea testelor și la redactarea raportului. Rezultatele din tabel sunt cele afișate de program.
+* Instrumente folosite: Claude 
+* La ce pași: la scrierea codului pentru experiment și pentru pagina „Recomandări”, și la rularea testelor.
