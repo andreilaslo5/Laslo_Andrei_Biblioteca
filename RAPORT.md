@@ -34,4 +34,4 @@ Observație despre date: `book-descriptions.csv` nu are coloana BookId (are doar
 ## 4. Folosirea AI
 
 * Instrumente folosite: Claude 
-* La ce pași: la scrierea codului pentru experiment și pentru pagina „Recomandări”, și la rularea testelor.
+* La ce pași: la scrierea codului pentru experiment.
