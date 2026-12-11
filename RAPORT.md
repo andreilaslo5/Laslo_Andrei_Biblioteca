@@ -1,4 +1,4 @@
-# Raport proiect · Laslo-Roman Andrei-Răzvan
+# Raport proiect · Laslo-Roman Andrei
 
 ## 1. Întrebarea
 
